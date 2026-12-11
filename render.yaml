@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: yu-downloader
+    runtime: docker
+    plan: free
+    healthCheckPath: /health

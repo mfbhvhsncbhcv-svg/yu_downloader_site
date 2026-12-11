@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YU DOWNLOADER</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(circle at top,#1d3157,#09101f 58%);font-family:Arial,sans-serif;color:#f7f9ff;display:grid;place-items:center}
+main{width:min(100%,570px)}header{text-align:center;margin-bottom:22px}.logo{margin:auto auto 12px;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#4387ff,#7658e8);display:grid;place-items:center;font-size:30px}h1{margin:0;letter-spacing:1.5px}.tag{color:#a9b7d1;margin-top:8px;font-size:14px}
+.card{background:#141e33;border:1px solid #2b3a58;border-radius:22px;padding:23px;box-shadow:0 24px 70px #0007}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 8px}input,select{width:100%;padding:14px;border:1px solid #354666;border-radius:12px;background:#0b1426;color:#fff;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tab{padding:13px;border:1px solid #354666;border-radius:12px;background:#0b1426;color:#dce6ff;font-weight:bold}.tab.active{background:#244b8c;border-color:#5791ff}
+button.primary{width:100%;margin-top:22px;padding:16px;border:0;border-radius:13px;background:linear-gradient(90deg,#347cff,#7359e8);color:white;font-size:16px;font-weight:800;cursor:pointer}
+#status{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#273653;color:#dbe8ff;font-size:14px;line-height:1.5}.hint{color:#a9b7d1;font-size:12px;line-height:1.55;margin:16px 0 0}footer{text-align:center;color:#71809e;font-size:12px;margin-top:16px}
+@media(max-width:430px){.card{padding:17px}.row{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div class="logo">⬇</div><h1>YU DOWNLOADER</h1><div class="tag">Simple • Fast • Easy</div></header>
+<section class="card">
+<form id="form">
+<label>Choose your media file</label><input type="file" name="media" id="media" accept="video/*,audio/*" required>
+<label>Convert as</label><div class="tabs"><button class="tab active" type="button" data-kind="video">▶ Video</button><button class="tab" type="button" data-kind="audio">♫ Audio</button></div>
+<input type="hidden" name="kind" id="kind" value="video">
+<div class="row"><div><label for="quality">Quality</label><select name="quality" id="quality"><option>360p</option><option>480p</option><option selected>720p HD</option><option>1080p Full HD</option><option>1440p 2K</option><option>2160p 4K</option></select></div>
+<div><label for="format">Format</label><select name="format" id="format"><option value="mp4">MP4</option><option value="webm">WEBM</option></select></div></div>
+<button class="primary" id="submit" type="submit">Convert & Download</button>
+</form><div id="status" role="status"></div>
+<p class="hint">Is tool mein apni video/audio file upload karke format ya quality convert karein. Sirf apni ya permission wali files use karein. YouTube URL se direct downloading supported nahi hai. Maximum file size: 500 MB.</p>
+</section><footer>YU DOWNLOADER</footer></main>
+<script>
+let kind='video';const quality=document.getElementById('quality'),format=document.getElementById('format'),statusBox=document.getElementById('status');
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ kind=b.dataset.kind;document.getElementById('kind').value=kind;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+ quality.innerHTML=(kind==='video'?['360p','480p','720p HD','1080p Full HD','1440p 2K','2160p 4K']:['128 kbps','192 kbps','256 kbps','320 kbps']).map(x=>`<option>${x}</option>`).join('');
+ quality.value=kind==='video'?'720p HD':'192 kbps';
+ format.innerHTML=(kind==='video'?[['mp4','MP4'],['webm','WEBM']]:[['mp3','MP3'],['wav','WAV']]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+ statusBox.style.display='none';
+}));
+document.getElementById('form').addEventListener('submit',async e=>{
+ e.preventDefault();const file=document.getElementById('media').files[0];if(!file)return;
+ const btn=document.getElementById('submit');btn.disabled=true;btn.textContent='Converting...';statusBox.style.display='block';statusBox.textContent='File process ho rahi hai. Kripya wait karein...';
+ try{const response=await fetch('/convert',{method:'POST',body:new FormData(e.target)});
+ if(!response.ok){const data=await response.json();throw new Error(data.error||'Conversion failed');}
+ const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='YU_DOWNLOADER.'+format.value;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);statusBox.textContent='Done! Aapki converted file download ho gayi.';
+ }catch(err){statusBox.textContent=err.message;}finally{btn.disabled=false;btn.textContent='Convert & Download';}
+});
+</script></body></html>
